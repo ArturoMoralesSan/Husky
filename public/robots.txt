@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /settings
+Disallow: /login
+Disallow: /register
+Disallow: /quotes
+
+Sitemap: https://industriashusky.com.mx/sitemap.xml

@@ -16,7 +16,10 @@ return [
     */
 
     'ssr' => [
-        'enabled' => true,
+        // Apagado por defecto: el SEO lo imprime Blade (App\Support\Seo).
+        // Actívalo con INERTIA_SSR_ENABLED=true solo si el servidor puede
+        // mantener corriendo `php artisan inertia:start-ssr`.
+        'enabled' => env('INERTIA_SSR_ENABLED', false),
         'url' => 'http://127.0.0.1:13714',
         // 'bundle' => base_path('bootstrap/ssr/ssr.mjs'),
 

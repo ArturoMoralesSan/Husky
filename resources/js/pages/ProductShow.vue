@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { Head, Link } from '@inertiajs/vue3'
+import { Link } from '@inertiajs/vue3'
 import {
     ArrowLeft,
     ArrowUpRight,
@@ -16,6 +16,8 @@ import {
 
 import HuskyHeader from '@/Components/HuskyHeader.vue'
 import HuskyFooter from '@/Components/HuskyFooter.vue'
+import SeoHead from '@/components/SeoHead.vue'
+import type { SeoData } from '@/components/SeoHead.vue'
 
 import '../../css/husky-landing.css'
 
@@ -56,6 +58,7 @@ interface Product {
 }
 
 const props = defineProps<{
+    seo: SeoData
     product: Product
 }>()
 
@@ -340,45 +343,6 @@ const specifications = computed(() => {
 })
 
 // -----------------------------------------------------------------------------
-// SEO
-// -----------------------------------------------------------------------------
-
-const canonicalUrl = computed(
-    () => `https://industriashusky.com.mx/productos/${props.product.slug}`,
-)
-
-const seoTitle = computed(
-    () => `${props.product.name} | Industrias Husky`,
-)
-
-const seoDescription = computed(
-    () => props.product.short_description ||
-        `Conoce las características y especificaciones de ${props.product.name} en Industrias Husky.`,
-)
-
-const productSchema = computed(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: props.product.name,
-    description: seoDescription.value,
-    ...(props.product.gallery.length
-        ? { image: props.product.gallery.map(image => image.url) }
-        : props.product.main_image
-            ? { image: [props.product.main_image] }
-            : {}),
-    material: props.product.material || undefined,
-    url: canonicalUrl.value,
-    brand: {
-        '@type': 'Brand',
-        name: 'Industrias Husky',
-    },
-}))
-
-const productSchemaJson = computed(
-    () => JSON.stringify(productSchema.value),
-)
-
-// -----------------------------------------------------------------------------
 // COTIZACIÓN
 // -----------------------------------------------------------------------------
 
@@ -388,89 +352,7 @@ const quotationUrl = computed(
 </script>
 
 <template>
-    <Head>
-        <title>{{ seoTitle }}</title>
-
-        <meta
-            head-key="description"
-            name="description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="robots"
-            name="robots"
-            content="index, follow"
-        />
-
-        <link
-            head-key="canonical"
-            rel="canonical"
-            :href="canonicalUrl"
-        />
-
-        <meta
-            head-key="theme-color"
-            name="theme-color"
-            content="#f5f3ec"
-        />
-
-        <meta
-            head-key="og:type"
-            property="og:type"
-            content="product"
-        />
-
-        <meta
-            head-key="og:title"
-            property="og:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            head-key="og:description"
-            property="og:description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="og:url"
-            property="og:url"
-            :content="canonicalUrl"
-        />
-
-        <meta
-            v-if="currentImage"
-            head-key="og:image"
-            property="og:image"
-            :content="currentImage"
-        />
-
-        <meta
-            head-key="twitter:card"
-            name="twitter:card"
-            content="summary_large_image"
-        />
-
-        <meta
-            head-key="twitter:title"
-            name="twitter:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            head-key="twitter:description"
-            name="twitter:description"
-            :content="seoDescription"
-        />
-
-        <component
-            :is="'script'"
-            type="application/ld+json"
-            head-key="product-schema"
-            v-html="productSchemaJson"
-        />
-    </Head>
+    <SeoHead :seo="seo" />
 
     <div class="husky-site product-detail">
         <HuskyHeader />

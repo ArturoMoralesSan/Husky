@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { Head, Link } from '@inertiajs/vue3'
+import { Link } from '@inertiajs/vue3'
 import {
     ArrowLeft,
     ArrowUpRight,
@@ -14,6 +14,8 @@ import {
 
 import HuskyHeader from '@/Components/HuskyHeader.vue'
 import HuskyFooter from '@/Components/HuskyFooter.vue'
+import SeoHead from '@/components/SeoHead.vue'
+import type { SeoData } from '@/components/SeoHead.vue'
 
 import '../../css/husky-landing.css'
 
@@ -34,6 +36,7 @@ interface Service {
 }
 
 const props = defineProps<{
+    seo: SeoData
     service: Service
 }>()
 
@@ -277,103 +280,6 @@ onUnmounted(() => {
 })
 
 // -----------------------------------------------------------------------------
-// SEO
-// -----------------------------------------------------------------------------
-
-const siteUrl = 'https://industriashusky.com.mx'
-
-const absoluteUrl = (
-    url: string | null | undefined,
-): string | undefined => {
-    if (!url) return undefined
-
-    try {
-        return new URL(url, `${siteUrl}/`).toString()
-    } catch {
-        return undefined
-    }
-}
-
-const canonicalUrl = computed(
-    () =>
-        `${siteUrl}/servicios/${encodeURIComponent(props.service.slug)}`,
-)
-
-const seoTitle = computed(
-    () => `${props.service.name} | Industrias Husky`,
-)
-
-const seoDescription = computed(() => {
-    const description =
-        props.service.description?.trim() ||
-        `Conoce el servicio de ${props.service.name} de Industrias Husky y descubre cómo podemos ayudarte con tu proyecto.`
-
-    return description.length > 160
-        ? `${description.slice(0, 157).trimEnd()}...`
-        : description
-})
-
-const serviceImages = computed(() => {
-    const images = props.service.gallery
-        .map(image => absoluteUrl(image.url))
-        .filter((url): url is string => Boolean(url))
-
-    if (!images.length && props.service.main_image) {
-        const mainImage = absoluteUrl(props.service.main_image)
-
-        if (mainImage) {
-            images.push(mainImage)
-        }
-    }
-
-    return images
-})
-
-const socialImage = computed(
-    () =>
-        serviceImages.value[0] ||
-        `${siteUrl}/images/og-default.jpg`,
-)
-
-const socialImageAlt = computed(
-    () =>
-        props.service.gallery.find(image => image.is_primary)?.alt ||
-        props.service.gallery[0]?.alt ||
-        props.service.name,
-)
-
-// -----------------------------------------------------------------------------
-// DATOS ESTRUCTURADOS
-// -----------------------------------------------------------------------------
-
-const serviceSchema = computed(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    '@id': `${canonicalUrl.value}#service`,
-    name: props.service.name,
-    description: seoDescription.value,
-    ...(serviceImages.value.length
-        ? { image: serviceImages.value }
-        : {}),
-    url: canonicalUrl.value,
-
-    provider: {
-        '@type': 'Organization',
-        name: 'Industrias Husky',
-        url: `${siteUrl}/`,
-    },
-
-    areaServed: {
-        '@type': 'Country',
-        name: 'México',
-    },
-}))
-
-const serviceSchemaJson = computed(
-    () => JSON.stringify(serviceSchema.value),
-)
-
-// -----------------------------------------------------------------------------
 // CONTACTO
 // -----------------------------------------------------------------------------
 
@@ -383,127 +289,7 @@ const contactUrl = computed(
 </script>
 
 <template>
-    <Head>
-        <title>{{ seoTitle }}</title>
-
-        <meta
-            head-key="description"
-            name="description"
-            :content="seoDescription"
-        />
-
-        <link
-            head-key="canonical"
-            rel="canonical"
-            :href="canonicalUrl"
-        />
-
-        <meta
-            head-key="theme-color"
-            name="theme-color"
-            content="#f5f3ec"
-        />
-
-        <meta
-            head-key="author"
-            name="author"
-            content="Industrias Husky"
-        />
-
-        <meta
-            head-key="language"
-            name="language"
-            content="es-MX"
-        />
-
-        <!-- OPEN GRAPH -->
-        <meta
-            head-key="og:type"
-            property="og:type"
-            content="website"
-        />
-
-        <meta
-            head-key="og:site_name"
-            property="og:site_name"
-            content="Industrias Husky"
-        />
-
-        <meta
-            head-key="og:title"
-            property="og:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            head-key="og:description"
-            property="og:description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="og:url"
-            property="og:url"
-            :content="canonicalUrl"
-        />
-
-        <meta
-            head-key="og:image"
-            property="og:image"
-            :content="socialImage"
-        />
-
-        <meta
-            head-key="og:image:alt"
-            property="og:image:alt"
-            :content="socialImageAlt"
-        />
-
-        <meta
-            head-key="og:locale"
-            property="og:locale"
-            content="es_MX"
-        />
-
-        <!-- TWITTER -->
-        <meta
-            head-key="twitter:card"
-            name="twitter:card"
-            content="summary_large_image"
-        />
-
-        <meta
-            head-key="twitter:title"
-            name="twitter:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            head-key="twitter:description"
-            name="twitter:description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="twitter:image"
-            name="twitter:image"
-            :content="socialImage"
-        />
-
-        <meta
-            head-key="twitter:image:alt"
-            name="twitter:image:alt"
-            :content="socialImageAlt"
-        />
-
-        <!-- DATOS ESTRUCTURADOS -->
-        <component
-            :is="'script'"
-            type="application/ld+json"
-            head-key="service-schema"
-            v-html="serviceSchemaJson"
-        />
-    </Head>
+    <SeoHead :seo="seo" />
 
     <div class="husky-site product-detail">
         <HuskyHeader />

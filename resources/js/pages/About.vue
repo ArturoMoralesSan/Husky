@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import {
     ArrowRight,
@@ -26,6 +25,8 @@ import HuskyFooter from '@/Components/HuskyFooter.vue'
 import HuskyHeader from '@/Components/HuskyHeader.vue'
 import HuskyHero from '@/Components/HuskyHero.vue'
 import ImageGallery from '@/Components/ImageGallery.vue'
+import SeoHead from '@/components/SeoHead.vue'
+import type { SeoData } from '@/components/SeoHead.vue'
 
 import '../../css/husky-landing.css'
 
@@ -73,48 +74,10 @@ interface About {
 }
 
 const props = defineProps<{
+    seo: SeoData
     banner: Banner | null
     about: About | null
 }>()
-
-// -----------------------------------------------------------------------------
-// SEO
-// -----------------------------------------------------------------------------
-
-const seoTitle =
-    'Nosotros | Historia y experiencia en madera | Industrias Husky'
-
-const seoDescription =
-    'Conoce la historia de Industrias Husky, nuestra experiencia en el tratamiento de madera, misión, visión y valores que respaldan nuestro compromiso con la calidad.'
-
-const canonicalUrl =
-    'https://industriashusky.com.mx/nosotros'
-
-const ogImage =
-    'https://industriashusky.com.mx/images/og-default.jpg'
-
-const aboutPageSchema = computed(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'AboutPage',
-    name: seoTitle,
-    description: seoDescription,
-    url: canonicalUrl,
-    inLanguage: 'es-MX',
-    isPartOf: {
-        '@type': 'WebSite',
-        name: 'Industrias Husky',
-        url: 'https://industriashusky.com.mx/',
-    },
-    about: {
-        '@type': 'Organization',
-        name: 'Industrias Husky',
-        url: 'https://industriashusky.com.mx/',
-    },
-}))
-
-const aboutPageSchemaJson = computed(() =>
-    JSON.stringify(aboutPageSchema.value),
-)
 
 // -----------------------------------------------------------------------------
 // ICONOS DE VALORES
@@ -205,108 +168,7 @@ function getValueIcon(icon?: string | null): LucideIcon {
 </script>
 
 <template>
-    <Head :title="seoTitle">
-        <!-- SEO PRINCIPAL -->
-        <meta
-            name="description"
-            :content="seoDescription"
-        />
-
-        <meta
-            name="author"
-            content="Industrias Husky"
-        />
-
-        <meta
-            name="robots"
-            content="index, follow"
-        />
-
-        <meta
-            name="language"
-            content="es-MX"
-        />
-
-        <meta
-            name="theme-color"
-            content="#243b30"
-        />
-
-        <!-- URL CANÓNICA -->
-        <link
-            rel="canonical"
-            :href="canonicalUrl"
-        />
-
-        <!-- OPEN GRAPH -->
-        <meta
-            property="og:type"
-            content="website"
-        />
-
-        <meta
-            property="og:site_name"
-            content="Industrias Husky"
-        />
-
-        <meta
-            property="og:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            property="og:description"
-            :content="seoDescription"
-        />
-
-        <meta
-            property="og:url"
-            :content="canonicalUrl"
-        />
-
-        <meta
-            property="og:image"
-            :content="ogImage"
-        />
-
-        <meta
-            property="og:image:alt"
-            content="Industrias Husky, soluciones en madera"
-        />
-
-        <meta
-            property="og:locale"
-            content="es_MX"
-        />
-
-        <!-- TWITTER CARD -->
-        <meta
-            name="twitter:card"
-            content="summary_large_image"
-        />
-
-        <meta
-            name="twitter:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            name="twitter:description"
-            :content="seoDescription"
-        />
-
-        <meta
-            name="twitter:image"
-            :content="ogImage"
-        />
-
-        <!-- DATOS ESTRUCTURADOS -->
-        <component
-            :is="'script'"
-            type="application/ld+json"
-            v-html="aboutPageSchemaJson"
-        />
-    </Head>
+    <SeoHead :seo="seo" />
 
     <div class="about-page">
         <HuskyHeader />

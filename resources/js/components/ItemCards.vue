@@ -385,6 +385,107 @@ const featuredGallery = computed(() => {
     }
 }
 
+
+/* -----------------------------------------------------------------------------
+   GRID DE PRODUCTOS
+----------------------------------------------------------------------------- */
+
+.husky-product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.husky-product-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* -----------------------------------------------------------------------------
+   IMAGEN DE PRODUCTO — COVER
+----------------------------------------------------------------------------- */
+
+.husky-product-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #e9ede7;
+    isolation: isolate;
+}
+
+.husky-product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 650ms cubic-bezier(.2, .7, .2, 1);
+}
+
+/* Zoom sutil */
+
+.husky-product-card:hover .husky-product-image img {
+    transform: scale(1.06);
+}
+
+/* Número de producto */
+
+.husky-product-image > span {
+    position: absolute;
+    z-index: 2;
+    top: 16px;
+    left: 16px;
+}
+
+/* Imagen no disponible */
+
+.husky-product-image-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    background: #e9ede7;
+    color: #737d43;
+}
+
+/* -----------------------------------------------------------------------------
+   INFORMACIÓN DE PRODUCTO
+----------------------------------------------------------------------------- */
+
+.husky-product-info {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+/* -----------------------------------------------------------------------------
+   RESPONSIVE
+----------------------------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+    .husky-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+}
+
+@media (max-width: 640px) {
+    .husky-product-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .husky-product-image {
+        aspect-ratio: 4 / 3;
+    }
+}
+
+
 /* -----------------------------------------------------------------------------
    VARIANTES DE PRODUCTOS
 ----------------------------------------------------------------------------- */

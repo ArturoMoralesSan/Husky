@@ -1,5 +1,6 @@
 
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3'
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { ArrowUpRight, Menu, X } from 'lucide-vue-next'
 
@@ -23,8 +24,13 @@ function closeMenu() {
     menuOpen.value = false
 }
 
+const page = usePage()
+
+// Usa la URL de Inertia (disponible también en SSR, a diferencia de window).
 function getCurrentPage() {
-    return window.location.pathname.replace(/\/$/, '') || '/'
+    const path = page.url.split(/[?#]/)[0]
+
+    return path.replace(/\/$/, '') || '/'
 }
 
 function isActive(link: typeof links[number]) {

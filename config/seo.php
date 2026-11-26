@@ -254,12 +254,15 @@ return [
         'max_urls_per_sitemap' => 50000,
 
         /*
-         * No Eloquent models are registered yet.
-         * Dynamic content can be added here when the corresponding
-         * models implement HasSEO or Sitemapable.
+         * Contenido dinámico: cada modelo implementa Sitemapable
+         * y solo incluye registros activos.
          */
 
-        'models' => [],
+        'models' => [
+            App\Models\Product::class,
+            App\Models\Service::class,
+            App\Models\Project::class,
+        ],
 
         /*
          * Main public pages of Industrias Husky.
@@ -290,6 +293,11 @@ return [
                 'url' => '/proyectos',
                 'priority' => 0.8,
                 'changefreq' => 'weekly',
+            ],
+            [
+                'url' => '/preguntas-frecuentes',
+                'priority' => 0.6,
+                'changefreq' => 'monthly',
             ],
         ],
 

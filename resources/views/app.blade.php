@@ -38,7 +38,37 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            @php($seo = $page['props']['seo'] ?? null)
+
+            @if ($seo)
+                {{-- SEO generado en PHP (App\Support\Seo): visible sin ejecutar JavaScript. --}}
+                {{-- Las claves data-inertia coinciden con SeoHead.vue para que Inertia las reemplace sin duplicarlas. --}}
+                <title data-inertia="">{{ $seo['title'] }}</title>
+                <meta name="description" content="{{ $seo['description'] }}" data-inertia="description">
+                <meta name="robots" content="{{ $seo['robots'] }}" data-inertia="robots">
+                <link rel="canonical" href="{{ $seo['canonical'] }}" data-inertia="canonical">
+
+                <meta property="og:type" content="{{ $seo['type'] }}" data-inertia="og:type">
+                <meta property="og:site_name" content="{{ \App\Support\Seo::SITE_NAME }}" data-inertia="og:site_name">
+                <meta property="og:locale" content="es_MX" data-inertia="og:locale">
+                <meta property="og:title" content="{{ $seo['title'] }}" data-inertia="og:title">
+                <meta property="og:description" content="{{ $seo['description'] }}" data-inertia="og:description">
+                <meta property="og:url" content="{{ $seo['canonical'] }}" data-inertia="og:url">
+                <meta property="og:image" content="{{ $seo['image'] }}" data-inertia="og:image">
+                <meta property="og:image:alt" content="{{ $seo['image_alt'] }}" data-inertia="og:image:alt">
+
+                <meta name="twitter:card" content="summary_large_image" data-inertia="twitter:card">
+                <meta name="twitter:title" content="{{ $seo['title'] }}" data-inertia="twitter:title">
+                <meta name="twitter:description" content="{{ $seo['description'] }}" data-inertia="twitter:description">
+                <meta name="twitter:image" content="{{ $seo['image'] }}" data-inertia="twitter:image">
+                <meta name="twitter:image:alt" content="{{ $seo['image_alt'] }}" data-inertia="twitter:image:alt">
+
+                @if ($seo['schema'])
+                    <script type="application/ld+json" data-inertia="schema">{!! json_encode($seo['schema'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+                @endif
+            @else
+                <title>{{ config('app.name', 'Laravel') }}</title>
+            @endif
         </x-inertia::head>
         <link rel="manifest" href="/manifest.webmanifest">
         <meta name="theme-color" content="#243b30">

@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { Head, Link } from '@inertiajs/vue3'
+import { Link } from '@inertiajs/vue3'
 import {
     ArrowLeft,
     ChevronLeft,
@@ -13,6 +13,8 @@ import {
 
 import HuskyHeader from '@/Components/HuskyHeader.vue'
 import HuskyFooter from '@/Components/HuskyFooter.vue'
+import SeoHead from '@/components/SeoHead.vue'
+import type { SeoData } from '@/components/SeoHead.vue'
 
 import '../../css/husky-landing.css'
 
@@ -33,6 +35,7 @@ interface Project {
 }
 
 const props = defineProps<{
+    seo: SeoData
     project: Project
 }>()
 
@@ -248,207 +251,10 @@ onUnmounted(() => {
     }
 })
 
-// -----------------------------------------------------------------------------
-// SEO
-// -----------------------------------------------------------------------------
-
-const siteUrl = 'https://industriashusky.com.mx'
-
-function absoluteUrl(url: string | null | undefined): string | null {
-    if (!url) return null
-
-    try {
-        return new URL(url, `${siteUrl}/`).toString()
-    } catch {
-        return null
-    }
-}
-
-const canonicalUrl = computed(
-    () => `${siteUrl}/proyectos/${encodeURIComponent(props.project.slug)}`,
-)
-
-const seoTitle = computed(
-    () => `${props.project.name} | Industrias Husky`,
-)
-
-const seoDescription = computed(() => {
-    const description =
-        props.project.description?.trim() ||
-        `Conoce el proyecto ${props.project.name} realizado por Industrias Husky.`
-
-    return description.length > 160
-        ? `${description.slice(0, 157).trimEnd()}...`
-        : description
-})
-
-const projectImages = computed(() => {
-    const galleryImages = props.project.gallery
-        .map(image => absoluteUrl(image.url))
-        .filter((url): url is string => Boolean(url))
-
-    if (galleryImages.length) {
-        return galleryImages
-    }
-
-    const mainImage = absoluteUrl(props.project.main_image)
-
-    return mainImage ? [mainImage] : []
-})
-
-const socialImage = computed(
-    () => projectImages.value[0] ||
-        `${siteUrl}/images/og-default.jpg`,
-)
-
-const socialImageAlt = computed(
-    () =>
-        props.project.gallery.find(image => image.is_primary)?.alt ||
-        props.project.gallery[0]?.alt ||
-        props.project.name,
-)
-
-const projectSchema = computed(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'CreativeWork',
-    '@id': `${canonicalUrl.value}#project`,
-    name: props.project.name,
-    description: seoDescription.value,
-    ...(projectImages.value.length
-        ? { image: projectImages.value }
-        : {}),
-    url: canonicalUrl.value,
-    creator: {
-        '@type': 'Organization',
-        name: 'Industrias Husky',
-        url: siteUrl,
-    },
-}))
-
-const projectSchemaJson = computed(
-    () => JSON.stringify(projectSchema.value),
-)
 </script>
 
 <template>
-    <Head>
-        <title>{{ seoTitle }}</title>
-
-        <meta
-            head-key="description"
-            name="description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="robots"
-            name="robots"
-            content="index, follow"
-        />
-
-        <link
-            head-key="canonical"
-            rel="canonical"
-            :href="canonicalUrl"
-        />
-
-        <meta
-            head-key="theme-color"
-            name="theme-color"
-            content="#f5f3ec"
-        />
-
-        <!-- OPEN GRAPH -->
-
-        <meta
-            head-key="og:type"
-            property="og:type"
-            content="article"
-        />
-
-        <meta
-            head-key="og:site_name"
-            property="og:site_name"
-            content="Industrias Husky"
-        />
-
-        <meta
-            head-key="og:title"
-            property="og:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            head-key="og:description"
-            property="og:description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="og:url"
-            property="og:url"
-            :content="canonicalUrl"
-        />
-
-        <meta
-            head-key="og:locale"
-            property="og:locale"
-            content="es_MX"
-        />
-
-        <meta
-            head-key="og:image"
-            property="og:image"
-            :content="socialImage"
-        />
-
-        <meta
-            head-key="og:image:alt"
-            property="og:image:alt"
-            :content="socialImageAlt"
-        />
-
-        <!-- TWITTER -->
-
-        <meta
-            head-key="twitter:card"
-            name="twitter:card"
-            content="summary_large_image"
-        />
-
-        <meta
-            head-key="twitter:title"
-            name="twitter:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            head-key="twitter:description"
-            name="twitter:description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="twitter:image"
-            name="twitter:image"
-            :content="socialImage"
-        />
-
-        <meta
-            head-key="twitter:image:alt"
-            name="twitter:image:alt"
-            :content="socialImageAlt"
-        />
-
-        <!-- DATOS ESTRUCTURADOS -->
-
-        <component
-            :is="'script'"
-            type="application/ld+json"
-            head-key="project-schema"
-            v-html="projectSchemaJson"
-        />
-    </Head>
+    <SeoHead :seo="seo" />
 
     <div class="husky-site product-detail">
         <HuskyHeader />

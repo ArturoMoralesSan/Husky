@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\Faq;
+use App\Support\Seo;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -231,7 +232,16 @@ public function index(): Response
     |--------------------------------------------------------------------------
     */
 
+    $seoDescription = 'Aserradero en Durango, México, con más de 50 años de experiencia. Madera tratada e impregnada, aserrío de pino, estufado, cepillado y aserraderos portátiles.';
+
     return Inertia::render('Welcome', [
+        'seo' => Seo::make([
+            'title' => 'Aserradero y madera tratada en Durango, México | Industrias Husky',
+            'description' => $seoDescription,
+            'path' => '/',
+            'image_alt' => 'Industrias Husky, aserradero y madera tratada en Durango',
+            'schema' => Seo::localBusiness($seoDescription, $contact),
+        ]),
         'banner' => $banner,
         'products' => $products,
         'services' => $services,
@@ -310,7 +320,27 @@ public function index(): Response
         |--------------------------------------------------------------------------
         */
 
+        $seoTitle = 'Nosotros | Aserradero en Durango desde hace más de 50 años | Industrias Husky';
+        $seoDescription = 'Conoce la historia de Industrias Husky, aserradero en Durango, México, y nuestra experiencia en el tratamiento de madera, misión, visión y valores.';
+
         return Inertia::render('About', [
+            'seo' => Seo::make([
+                'title' => $seoTitle,
+                'description' => $seoDescription,
+                'path' => '/nosotros',
+                'image' => $banner?->image_url,
+                'image_alt' => $banner?->alt_text ?: 'Historia de Industrias Husky',
+                'schema' => [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'AboutPage',
+                    'name' => $seoTitle,
+                    'description' => $seoDescription,
+                    'url' => Seo::url('/nosotros'),
+                    'inLanguage' => 'es-MX',
+                    'isPartOf' => Seo::website(),
+                    'about' => Seo::organization(),
+                ],
+            ]),
             'banner' => $banner,
             'about' => $about,
         ]);
@@ -403,7 +433,23 @@ public function index(): Response
         |--------------------------------------------------------------------------
         */
 
+        $seoTitle = 'Madera tratada en Durango: postes, vigas y duela | Industrias Husky';
+        $seoDescription = 'Catálogo de madera tratada de nuestro aserradero en Durango: pino impregnado, postes, vigas, pilotes, duela y maderas tropicales con envío a todo México.';
+
         return Inertia::render('Products', [
+            'seo' => Seo::make([
+                'title' => $seoTitle,
+                'description' => $seoDescription,
+                'path' => '/productos',
+                'image' => $banner?->image_url,
+                'image_alt' => $banner?->alt_text ?: 'Productos de madera tratada de Industrias Husky',
+                'schema' => Seo::collection($seoTitle, $seoDescription, '/productos', 'Product', $products->map(fn ($p) => [
+                    'name' => $p['title'],
+                    'description' => $p['description'],
+                    'image' => $p['image'],
+                    'url' => '/productos/'.$p['slug'],
+                ])),
+            ]),
             'banner' => $banner,
             'products' => $products,
         ]);
@@ -499,7 +545,23 @@ public function index(): Response
         |--------------------------------------------------------------------------
         */
 
+        $seoTitle = 'Servicios de aserradero en Durango: aserrío e impregnación | Industrias Husky';
+        $seoDescription = 'Servicios de aserradero en Durango, México: aserrío de pino, impregnación, estufado, cepillado, moldurado, instalación y asesoría técnica en madera.';
+
         return Inertia::render('Services', [
+            'seo' => Seo::make([
+                'title' => $seoTitle,
+                'description' => $seoDescription,
+                'path' => '/servicios',
+                'image' => $banner?->image_url,
+                'image_alt' => $banner?->alt_text ?: 'Servicios de Industrias Husky',
+                'schema' => Seo::collection($seoTitle, $seoDescription, '/servicios', 'Service', $projects->concat($maquila)->map(fn ($s) => [
+                    'name' => $s['title'],
+                    'description' => $s['description'],
+                    'image' => $s['image'],
+                    'url' => '/servicios/'.$s['slug'],
+                ])),
+            ]),
             'banner' => $banner,
             'projects' => $projects,
             'maquila' => $maquila,
@@ -579,7 +641,23 @@ public function index(): Response
         |--------------------------------------------------------------------------
         */
 
+        $seoTitle = 'Proyectos en madera tratada | Industrias Husky Durango';
+        $seoDescription = 'Proyectos de Industrias Husky, aserradero en Durango: muelles, marinas, desarrollos habitacionales y turísticos en madera tratada en todo México.';
+
         return Inertia::render('Projects', [
+            'seo' => Seo::make([
+                'title' => $seoTitle,
+                'description' => $seoDescription,
+                'path' => '/proyectos',
+                'image' => $banner?->image_url,
+                'image_alt' => $banner?->alt_text ?: 'Proyectos de Industrias Husky',
+                'schema' => Seo::collection($seoTitle, $seoDescription, '/proyectos', 'CreativeWork', $projects->map(fn ($p) => [
+                    'name' => $p['title'],
+                    'description' => $p['description'],
+                    'image' => $p['image'],
+                    'url' => '/proyectos/'.$p['slug'],
+                ])),
+            ]),
             'banner' => $banner,
             'projects' => $projects,
         ]);
@@ -629,7 +707,29 @@ public function index(): Response
             ];
         })->values();
 
+        $mainImage = $primaryImage['url'] ?? $gallery->first()['url'] ?? null;
+        $seoDescription = Seo::excerpt($product->short_description ?: $product->description)
+            ?: "Conoce las características y especificaciones de {$product->name} en Industrias Husky.";
+
         return Inertia::render('ProductShow', [
+            'seo' => Seo::make([
+                'title' => "{$product->name} | Industrias Husky Durango",
+                'description' => $seoDescription,
+                'path' => '/productos/'.$product->slug,
+                'type' => 'product',
+                'image' => $mainImage,
+                'image_alt' => $primaryImage['alt'] ?? $product->name,
+                'schema' => array_filter([
+                    '@context' => 'https://schema.org',
+                    '@type' => 'Product',
+                    'name' => $product->name,
+                    'description' => $seoDescription,
+                    'image' => $gallery->pluck('url')->all() ?: null,
+                    'material' => $product->material,
+                    'url' => Seo::url('/productos/'.$product->slug),
+                    'brand' => ['@type' => 'Brand', 'name' => Seo::SITE_NAME],
+                ]),
+            ]),
             'product' => [
                 'id' => $product->id,
                 'name' => $product->name,
@@ -694,7 +794,29 @@ public function index(): Response
         |--------------------------------------------------------------------------
         */
 
+        $mainImage = $primaryImage['url'] ?? $gallery->first()['url'] ?? null;
+        $seoDescription = Seo::excerpt($service->description)
+            ?: "Conoce el servicio de {$service->name} de Industrias Husky y descubre cómo podemos ayudarte con tu proyecto.";
+
         return Inertia::render('ServiceShow', [
+            'seo' => Seo::make([
+                'title' => "{$service->name} en Durango | Industrias Husky",
+                'description' => $seoDescription,
+                'path' => '/servicios/'.$service->slug,
+                'image' => $mainImage,
+                'image_alt' => $primaryImage['alt'] ?? $service->name,
+                'schema' => array_filter([
+                    '@context' => 'https://schema.org',
+                    '@type' => 'Service',
+                    '@id' => Seo::url('/servicios/'.$service->slug).'#service',
+                    'name' => $service->name,
+                    'description' => $seoDescription,
+                    'image' => $gallery->pluck('url')->all() ?: null,
+                    'url' => Seo::url('/servicios/'.$service->slug),
+                    'provider' => Seo::organization(),
+                    'areaServed' => ['@type' => 'Country', 'name' => 'México'],
+                ]),
+            ]),
             'service' => [
                 'id' => $service->id,
                 'name' => $service->name,
@@ -753,7 +875,28 @@ public function index(): Response
         |--------------------------------------------------------------------------
         */
 
+        $mainImage = $primaryImage['url'] ?? $gallery->first()['url'] ?? null;
+        $seoDescription = Seo::excerpt($project->description)
+            ?: "Conoce el proyecto {$project->name} realizado por Industrias Husky.";
+
         return Inertia::render('ProjectShow', [
+            'seo' => Seo::make([
+                'title' => "{$project->name} | Industrias Husky Durango",
+                'description' => $seoDescription,
+                'path' => '/proyectos/'.$project->slug,
+                'image' => $mainImage,
+                'image_alt' => $primaryImage['alt'] ?? $project->name,
+                'schema' => array_filter([
+                    '@context' => 'https://schema.org',
+                    '@type' => 'CreativeWork',
+                    '@id' => Seo::url('/proyectos/'.$project->slug).'#project',
+                    'name' => $project->name,
+                    'description' => $seoDescription,
+                    'image' => $gallery->pluck('url')->all() ?: null,
+                    'url' => Seo::url('/proyectos/'.$project->slug),
+                    'creator' => Seo::organization(),
+                ]),
+            ]),
             'project' => [
                 'id' => $project->id,
                 'name' => $project->name,
@@ -778,7 +921,30 @@ public function index(): Response
                 'sort_order',
             ]);
 
+        $seoTitle = 'Preguntas frecuentes | Industrias Husky';
+        $seoDescription = 'Encuentra respuestas sobre productos de madera, tratamientos, aserraderos portátiles, pijas, servicios, maquila y cotizaciones de Industrias Husky.';
+
         return Inertia::render('Faqs', [
+            'seo' => Seo::make([
+                'title' => $seoTitle,
+                'description' => $seoDescription,
+                'path' => '/preguntas-frecuentes',
+                'image_alt' => 'Preguntas frecuentes de Industrias Husky',
+                'schema' => [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'FAQPage',
+                    'name' => $seoTitle,
+                    'description' => $seoDescription,
+                    'url' => Seo::url('/preguntas-frecuentes'),
+                    'inLanguage' => 'es-MX',
+                    'isPartOf' => Seo::website(),
+                    'mainEntity' => $faqs->map(fn ($faq) => [
+                        '@type' => 'Question',
+                        'name' => $faq->question,
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq->answer],
+                    ])->values()->all(),
+                ],
+            ]),
             'faqs' => $faqs,
         ]);
     }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3'
+import { router, useForm } from '@inertiajs/vue3'
 import {
     ArrowRight,
     ArrowUpRight,
@@ -20,6 +20,8 @@ import HuskyHeader from '@/Components/HuskyHeader.vue'
 import HuskyHero from '@/Components/HuskyHero.vue'
 import ItemCards from '@/Components/ItemCards.vue'
 import ImageGallery from '@/Components/ImageGallery.vue'
+import SeoHead from '@/components/SeoHead.vue'
+import type { SeoData } from '@/components/SeoHead.vue'
 
 import '../../css/husky-landing.css'
 
@@ -105,6 +107,7 @@ interface About {
 }
 
 const props = defineProps<{
+    seo: SeoData
     banner: Banner | null
     products: Product[]
     services: Service[]
@@ -113,38 +116,6 @@ const props = defineProps<{
     contact: Contact | null
     about: About | null
 }>()
-
-// -----------------------------------------------------------------------------
-// SEO
-// -----------------------------------------------------------------------------
-
-const seoTitle = 'Industrias Husky | Madera tratada y soluciones forestales'
-
-const seoDescription =
-    'En Industrias Husky ofrecemos madera impregnada, productos forestales preservados y soluciones para construcción, infraestructura, industria y proyectos especiales. Conoce nuestros productos y servicios.'
-
-const canonicalUrl = 'https://industriashusky.com.mx/'
-
-const ogImage = 'https://industriashusky.com.mx/images/og-default.jpg'
-
-const organizationSchema = computed(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'Industrias Husky',
-    url: canonicalUrl,
-    logo: ogImage,
-    description: seoDescription,
-    email: props.contact?.email || undefined,
-    telephone: props.contact?.phone_primary || undefined,
-    sameAs: [
-        props.contact?.facebook_url,
-        props.contact?.instagram_url,
-    ].filter((url): url is string => Boolean(url)),
-}))
-
-const organizationSchemaJson = computed(() =>
-    JSON.stringify(organizationSchema.value),
-)
 
 // -----------------------------------------------------------------------------
 // COTIZACIONES
@@ -443,121 +414,7 @@ function phoneUrl(phone: string) {
 </script>
 
 <template>
-    <Head>
-        <title>{{ seoTitle }}</title>
-
-        <meta
-            head-key="description"
-            name="description"
-            :content="seoDescription"
-        />
-
-        <link
-            head-key="canonical"
-            rel="canonical"
-            :href="canonicalUrl"
-        />
-
-        <meta
-            head-key="theme-color"
-            name="theme-color"
-            content="#f8f8f2"
-        />
-
-        <meta
-            head-key="author"
-            name="author"
-            content="Industrias Husky"
-        />
-
-        <meta
-            head-key="language"
-            name="language"
-            content="es-MX"
-        />
-
-        <!-- OPEN GRAPH -->
-        <meta
-            head-key="og:type"
-            property="og:type"
-            content="website"
-        />
-
-        <meta
-            head-key="og:site_name"
-            property="og:site_name"
-            content="Industrias Husky"
-        />
-
-        <meta
-            head-key="og:title"
-            property="og:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            head-key="og:description"
-            property="og:description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="og:url"
-            property="og:url"
-            :content="canonicalUrl"
-        />
-
-        <meta
-            head-key="og:image"
-            property="og:image"
-            :content="ogImage"
-        />
-
-        <meta
-            head-key="og:image:alt"
-            property="og:image:alt"
-            content="Industrias Husky, soluciones en madera tratada"
-        />
-
-        <meta
-            head-key="og:locale"
-            property="og:locale"
-            content="es_MX"
-        />
-
-        <!-- TWITTER -->
-        <meta
-            head-key="twitter:card"
-            name="twitter:card"
-            content="summary_large_image"
-        />
-
-        <meta
-            head-key="twitter:title"
-            name="twitter:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            head-key="twitter:description"
-            name="twitter:description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="twitter:image"
-            name="twitter:image"
-            :content="ogImage"
-        />
-
-        <!-- DATOS ESTRUCTURADOS -->
-        <component
-            :is="'script'"
-            type="application/ld+json"
-            head-key="organization-schema"
-            v-html="organizationSchemaJson"
-        />
-    </Head>
+    <SeoHead :seo="seo" />
 
     <div class="husky-site">
         <HuskyHeader />
@@ -583,7 +440,7 @@ function phoneUrl(phone: string) {
                     </div>
 
                     <div class="husky-intro-copy">
-                        <p class="husky-eyebrow">NUESTRA EMPRESA</p>
+                        <p class="husky-eyebrow">ASERRADERO EN DURANGO, MÉXICO</p>
 
                         <h2>Más de 50 años construyendo confianza.</h2>
 

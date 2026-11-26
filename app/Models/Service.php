@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Rankbeam\Seo\Contracts\Sitemapable;
+use Spatie\Sitemap\Tags\Url;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Str;
 
-class Service extends Model
+class Service extends Model implements Sitemapable
 {
     use HasFactory;
 
@@ -54,5 +57,26 @@ class Service extends Model
                 $service->category = self::CATEGORY_PROJECTS;
             }
         });
+    }
+
+    /**
+     * Solo los registros activos aparecen en el sitemap.
+     */
+    public function scopeSitemapable(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    public function shouldIncludeInSitemap(): bool
+    {
+        return (bool) $this->is_active && filled($this->slug);
+    }
+
+    public function toSitemapTag(): Url
+    {
+        return Url::create(route('services.show', $this->slug))
+            ->setLastModificationDate($this->updated_at ?? now())
+            ->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY)
+            ->setPriority(0.7);
     }
 }

@@ -1,7 +1,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Head } from '@inertiajs/vue3'
 import {
     ArrowRight,
     ArrowUpRight,
@@ -14,6 +13,8 @@ import {
 import HuskyFooter from '@/Components/HuskyFooter.vue'
 import HuskyHeader from '@/Components/HuskyHeader.vue'
 import HuskyHero from '@/Components/HuskyHero.vue'
+import SeoHead from '@/components/SeoHead.vue'
+import type { SeoData } from '@/components/SeoHead.vue'
 
 import '../../css/husky-landing.css'
 
@@ -42,47 +43,10 @@ interface Faq {
 }
 
 const props = defineProps<{
+    seo: SeoData
     banner: Banner | null
     faqs: Faq[]
 }>()
-
-// -----------------------------------------------------------------------------
-// SEO
-// -----------------------------------------------------------------------------
-
-const siteUrl = 'https://industriashusky.com.mx'
-
-const seoTitle = 'Preguntas frecuentes | Industrias Husky'
-
-const seoDescription =
-    'Encuentra respuestas sobre productos de madera, tratamientos, aserraderos portátiles, pijas, servicios, maquila y cotizaciones de Industrias Husky.'
-
-const canonicalUrl = `${siteUrl}/preguntas-frecuentes`
-
-const absoluteUrl = (
-    url: string | null | undefined,
-): string | undefined => {
-    if (!url) return undefined
-
-    try {
-        return new URL(url, `${siteUrl}/`).toString()
-    } catch {
-        return undefined
-    }
-}
-
-const ogImage = computed(
-    () =>
-        absoluteUrl(props.banner?.image_url) ||
-        `${siteUrl}/images/og-default.jpg`,
-)
-
-const ogImageAlt = computed(
-    () =>
-        props.banner?.alt_text ||
-        props.banner?.title ||
-        'Preguntas frecuentes de Industrias Husky',
-)
 
 // -----------------------------------------------------------------------------
 // BÚSQUEDA Y CATEGORÍAS
@@ -156,167 +120,10 @@ function clearSearch() {
     openFaq.value = null
 }
 
-// -----------------------------------------------------------------------------
-// DATOS ESTRUCTURADOS
-// -----------------------------------------------------------------------------
-
-const faqSchema = computed(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    name: seoTitle,
-    description: seoDescription,
-    url: canonicalUrl,
-    inLanguage: 'es-MX',
-
-    isPartOf: {
-        '@type': 'WebSite',
-        name: 'Industrias Husky',
-        url: `${siteUrl}/`,
-    },
-
-    mainEntity: props.faqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: {
-            '@type': 'Answer',
-            text: faq.answer,
-        },
-    })),
-}))
-
-const faqSchemaJson = computed(() =>
-    JSON.stringify(faqSchema.value),
-)
 </script>
 
 <template>
-    <Head>
-        <title>{{ seoTitle }}</title>
-
-        <meta
-            head-key="description"
-            name="description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="robots"
-            name="robots"
-            content="index, follow"
-        />
-
-        <link
-            head-key="canonical"
-            rel="canonical"
-            :href="canonicalUrl"
-        />
-
-        <meta
-            head-key="theme-color"
-            name="theme-color"
-            content="#f8f8f2"
-        />
-
-        <meta
-            head-key="author"
-            name="author"
-            content="Industrias Husky"
-        />
-
-        <meta
-            head-key="language"
-            name="language"
-            content="es-MX"
-        />
-
-        <!-- OPEN GRAPH -->
-        <meta
-            head-key="og:type"
-            property="og:type"
-            content="website"
-        />
-
-        <meta
-            head-key="og:site_name"
-            property="og:site_name"
-            content="Industrias Husky"
-        />
-
-        <meta
-            head-key="og:title"
-            property="og:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            head-key="og:description"
-            property="og:description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="og:url"
-            property="og:url"
-            :content="canonicalUrl"
-        />
-
-        <meta
-            head-key="og:image"
-            property="og:image"
-            :content="ogImage"
-        />
-
-        <meta
-            head-key="og:image:alt"
-            property="og:image:alt"
-            :content="ogImageAlt"
-        />
-
-        <meta
-            head-key="og:locale"
-            property="og:locale"
-            content="es_MX"
-        />
-
-        <!-- TWITTER -->
-        <meta
-            head-key="twitter:card"
-            name="twitter:card"
-            content="summary_large_image"
-        />
-
-        <meta
-            head-key="twitter:title"
-            name="twitter:title"
-            :content="seoTitle"
-        />
-
-        <meta
-            head-key="twitter:description"
-            name="twitter:description"
-            :content="seoDescription"
-        />
-
-        <meta
-            head-key="twitter:image"
-            name="twitter:image"
-            :content="ogImage"
-        />
-
-        <meta
-            head-key="twitter:image:alt"
-            name="twitter:image:alt"
-            :content="ogImageAlt"
-        />
-
-        <!-- DATOS ESTRUCTURADOS -->
-        <component
-            :is="'script'"
-            type="application/ld+json"
-            head-key="faq-schema"
-            v-html="faqSchemaJson"
-        />
-    </Head>
+    <SeoHead :seo="seo" />
 
     <div class="husky-site">
         <HuskyHeader />
