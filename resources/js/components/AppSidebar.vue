@@ -4,11 +4,21 @@ import { Link, usePage } from '@inertiajs/vue3';
 
 import {
     BadgeCheck,
+    Boxes,
     BriefcaseBusiness,
+    Building,
     CalendarDays,
+    ClipboardList,
+    Contact,
     CreditCard,
+    FileText,
+    FolderKanban,
+    KeyRound,
     LayoutDashboard,
     LayoutGrid,
+    Package,
+    PanelsTopLeft,
+    Settings,
     Shield,
     ShoppingCart,
     Store,
@@ -16,6 +26,7 @@ import {
     Ticket,
     Trophy,
     Users,
+    Wrench,
 } from '@lucide/vue';
 
 import AppLogo from '@/components/AppLogo.vue';
@@ -64,11 +75,21 @@ const menus = (page.props.menus ?? []) as Menu[];
 
 const icons = {
     BadgeCheck,
+    Boxes,
     BriefcaseBusiness,
+    Building,
     CalendarDays,
+    ClipboardList,
+    Contact,
     CreditCard,
+    FileText,
+    FolderKanban,
+    KeyRound,
     LayoutDashboard,
     LayoutGrid,
+    Package,
+    PanelsTopLeft,
+    Settings,
     Shield,
     ShoppingCart,
     Store,
@@ -76,6 +97,7 @@ const icons = {
     Ticket,
     Trophy,
     Users,
+    Wrench,
 };
 
 function getIcon(icon: string | null) {
