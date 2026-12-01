@@ -18,6 +18,7 @@ import HuskyHeader from '@/Components/HuskyHeader.vue'
 import HuskyFooter from '@/Components/HuskyFooter.vue'
 import SeoHead from '@/components/SeoHead.vue'
 import type { SeoData } from '@/components/SeoHead.vue'
+import { formatMeasure } from '@/lib/measurements'
 
 import '../../css/husky-landing.css'
 
@@ -31,7 +32,9 @@ interface GalleryImage {
 interface ProductVariant {
     id: number
     name: string
+    group: string | null
     length: string | number | null
+    length_max: string | number | null
     length_unit: string | null
     diameter: string | number | null
     diameter_unit: string | null
@@ -52,6 +55,7 @@ interface Product {
     treatment: string | null
     retention: string | number | null
     retention_unit: string | null
+    has_custom_sizes: boolean
     gallery: GalleryImage[]
     main_image: string | null
     variants: ProductVariant[]
@@ -254,6 +258,28 @@ watch(
     },
 )
 
+/**
+ * Agrupa las variantes por su campo "group" respetando el orden original.
+ * Las variantes sin grupo quedan en un grupo con label null.
+ */
+const variantGroups = computed(() => {
+    const groups: { label: string | null, variants: ProductVariant[] }[] = []
+
+    for (const variant of props.product.variants) {
+        const label = variant.group?.trim() || null
+        let group = groups.find(item => item.label === label)
+
+        if (!group) {
+            group = { label, variants: [] }
+            groups.push(group)
+        }
+
+        group.variants.push(variant)
+    }
+
+    return groups
+})
+
 const variantDimensions = computed(() => {
     if (!selectedVariant.value) return []
 
@@ -262,25 +288,21 @@ const variantDimensions = computed(() => {
     return [
         {
             label: 'Largo',
-            value: variant.length,
-            unit: variant.length_unit,
+            value: formatMeasure(variant.length, variant.length_unit, variant.length_max),
         },
         {
             label: 'Diámetro',
-            value: variant.diameter,
-            unit: variant.diameter_unit,
+            value: formatMeasure(variant.diameter, variant.diameter_unit),
         },
         {
             label: 'Ancho',
-            value: variant.width,
-            unit: variant.width_unit,
+            value: formatMeasure(variant.width, variant.width_unit),
         },
         {
             label: 'Espesor',
-            value: variant.thickness,
-            unit: variant.thickness_unit,
+            value: formatMeasure(variant.thickness, variant.thickness_unit),
         },
-    ].filter(item => item.value !== null && item.value !== '')
+    ].filter(item => item.value !== null)
 })
 
 function formatSpecification(value: unknown): string {
@@ -512,20 +534,33 @@ const quotationUrl = computed(
                                     PRESENTACIONES DISPONIBLES
                                 </span>
 
-                                <div class="product-inline-variant-list">
-                                    <button
-                                        v-for="variant in product.variants"
-                                        :key="variant.id"
-                                        type="button"
-                                        class="product-inline-variant"
-                                        :class="{
-                                            'is-active': selectedVariant?.id === variant.id,
-                                        }"
-                                        :aria-pressed="selectedVariant?.id === variant.id"
-                                        @click="selectedVariant = variant"
+                                <div
+                                    v-for="group in variantGroups"
+                                    :key="group.label ?? 'sin-grupo'"
+                                    class="product-inline-variant-group"
+                                >
+                                    <span
+                                        v-if="group.label"
+                                        class="product-inline-variant-group-label"
                                     >
-                                        {{ variant.name }}
-                                    </button>
+                                        {{ group.label }}
+                                    </span>
+
+                                    <div class="product-inline-variant-list">
+                                        <button
+                                            v-for="variant in group.variants"
+                                            :key="variant.id"
+                                            type="button"
+                                            class="product-inline-variant"
+                                            :class="{
+                                                'is-active': selectedVariant?.id === variant.id,
+                                            }"
+                                            :aria-pressed="selectedVariant?.id === variant.id"
+                                            @click="selectedVariant = variant"
+                                        >
+                                            {{ variant.name }}
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div
@@ -538,9 +573,7 @@ const quotationUrl = computed(
                                         class="product-inline-dimension"
                                     >
                                         <span>{{ dimension.label }}</span>
-                                        <strong>
-                                            {{ dimension.value }} {{ dimension.unit || '' }}
-                                        </strong>
+                                        <strong>{{ dimension.value }}</strong>
                                     </div>
 
                                     <div
@@ -553,6 +586,14 @@ const quotationUrl = computed(
                                     </div>
                                 </div>
                             </div>
+
+                            <p
+                                v-if="product.has_custom_sizes"
+                                class="product-custom-sizes"
+                            >
+                                <Check :size="14" />
+                                También fabricamos medidas especiales sobre pedido.
+                            </p>
 
                             <div
                                 v-if="
@@ -1071,6 +1112,28 @@ const quotationUrl = computed(
     font-size: 10px;
     font-weight: 700;
     letter-spacing: .13em;
+}
+
+.product-inline-variant-group + .product-inline-variant-group {
+    margin-top: 12px;
+}
+
+.product-inline-variant-group-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #536b59;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.product-custom-sizes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    color: #536b59;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .product-inline-variant-list {

@@ -148,6 +148,8 @@ class ProductController extends Controller
 
                     'retention_unit' => $validated['retention_unit'] ?? null,
 
+                    'has_custom_sizes' => (bool) ($validated['has_custom_sizes'] ?? false),
+
                     'is_active' => $validated['is_active'] ?? false,
 
                     'sort_order' => $validated['sort_order'] ?? 0,
@@ -292,6 +294,8 @@ class ProductController extends Controller
                     'retention' => $validated['retention'] ?? null,
 
                     'retention_unit' => $validated['retention_unit'] ?? null,
+
+                    'has_custom_sizes' => (bool) ($validated['has_custom_sizes'] ?? false),
 
                     'is_active' => $validated['is_active'] ?? false,
 
@@ -498,6 +502,8 @@ class ProductController extends Controller
 
             'retention_unit' => ['nullable', 'string', 'max:50'],
 
+            'has_custom_sizes' => ['sometimes', 'boolean'],
+
             'is_active' => ['sometimes', 'boolean'],
 
             'sort_order' => ['sometimes', 'integer', 'min:0'],
@@ -547,7 +553,11 @@ class ProductController extends Controller
 
             'variants.*.name' => ['nullable', 'string', 'max:255'],
 
+            'variants.*.group' => ['nullable', 'string', 'max:100'],
+
             'variants.*.length' => ['nullable', 'numeric', 'min:0'],
+
+            'variants.*.length_max' => ['nullable', 'numeric', 'min:0'],
 
             'variants.*.length_unit' => ['nullable', 'string', 'max:20'],
 
@@ -683,7 +693,11 @@ class ProductController extends Controller
 
                     : 'Variante ' . ($index + 1),
 
+                'group' => filled($variant['group'] ?? null) ? trim($variant['group']) : null,
+
                 'length' => $variant['length'] ?? null,
+
+                'length_max' => $variant['length_max'] ?? null,
 
                 'length_unit' => $variant['length_unit'] ?? 'm',
 
@@ -729,7 +743,11 @@ class ProductController extends Controller
 
                     : 'Variante ' . ($index + 1),
 
+                'group' => filled($variant['group'] ?? null) ? trim($variant['group']) : null,
+
                 'length' => $variant['length'] ?? null,
+
+                'length_max' => $variant['length_max'] ?? null,
 
                 'length_unit' => $variant['length_unit'] ?? 'm',
 

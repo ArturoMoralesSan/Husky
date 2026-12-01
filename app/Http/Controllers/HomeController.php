@@ -695,7 +695,9 @@ public function index(): Response
             return [
                 'id' => $variant->id,
                 'name' => $variant->name,
+                'group' => $variant->group,
                 'length' => $variant->length,
+                'length_max' => $variant->length_max,
                 'length_unit' => $variant->length_unit,
                 'diameter' => $variant->diameter,
                 'diameter_unit' => $variant->diameter_unit,
@@ -740,6 +742,7 @@ public function index(): Response
                 'treatment' => $product->treatment,
                 'retention' => $product->retention,
                 'retention_unit' => $product->retention_unit,
+                'has_custom_sizes' => $product->has_custom_sizes,
                 'gallery' => $gallery,
                 'main_image' => $primaryImage['url'] ?? $gallery->first()['url'] ?? null,
                 'variants' => $variants,

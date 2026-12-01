@@ -24,6 +24,7 @@ class Product extends Model implements Sitemapable
         'treatment',
         'retention',
         'retention_unit',
+        'has_custom_sizes',
         'is_active',
         'sort_order',
     ];
@@ -32,6 +33,7 @@ class Product extends Model implements Sitemapable
     {
         return [
             'retention' => 'decimal:4',
+            'has_custom_sizes' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

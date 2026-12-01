@@ -28,11 +28,22 @@ import GalleryDropzone, {
     type GalleryImageItem,
 } from '@/components/admin/GalleryDropzone.vue'
 import admin from '@/routes/admin'
+import VariantSpecificationsEditor, {
+    type SpecificationRow,
+} from '@/components/admin/VariantSpecificationsEditor.vue'
+import {
+    emptyToNull,
+    rowsToSpecifications,
+    specificationsToRows,
+    variantSummary,
+} from '@/lib/variantForm'
 
 interface Variant {
     id?: number
     name: string
+    group: string
     length: number | string | null
+    length_max: number | string | null
     length_unit: string
     diameter: number | string | null
     diameter_unit: string
@@ -40,7 +51,7 @@ interface Variant {
     width_unit: string
     thickness: number | string | null
     thickness_unit: string
-    specifications: Record<string, string>
+    specifications: SpecificationRow[]
     is_active: boolean
     sort_order: number
 }
@@ -54,6 +65,7 @@ const form = useForm({
     treatment: '',
     retention: null as number | null,
     retention_unit: 'lbs/pie³',
+    has_custom_sizes: false,
     sort_order: 0,
     is_active: true,
     variants: [] as Variant[],
@@ -64,7 +76,9 @@ const galleryImages = ref<GalleryImageItem[]>([])
 function addVariant(): void {
     form.variants.push({
         name: '',
+        group: '',
         length: null,
+        length_max: null,
         length_unit: 'm',
         diameter: null,
         diameter_unit: 'cm',
@@ -72,7 +86,7 @@ function addVariant(): void {
         width_unit: 'cm',
         thickness: null,
         thickness_unit: 'cm',
-        specifications: {},
+        specifications: [],
         is_active: true,
         sort_order: form.variants.length,
     })
@@ -142,7 +156,10 @@ function submit(): void {
                     : Number(data.retention),
             variants: data.variants.map((variant, index) => ({
                 ...variant,
+                group: variant.group.trim() || null,
                 length: variant.length === '' ? null : variant.length,
+                length_max: emptyToNull(variant.length_max),
+                specifications: rowsToSpecifications(variant.specifications),
                 diameter: variant.diameter === '' ? null : variant.diameter,
                 width: variant.width === '' ? null : variant.width,
                 thickness:
@@ -439,6 +456,27 @@ onUnmounted(() => {
                             {{ form.errors.retention_unit }}
                         </p>
                     </div>
+
+                    <label
+                        for="has_custom_sizes"
+                        class="flex cursor-pointer items-start gap-3 rounded-lg border border-[#DCE7DF] bg-[#F8FBF9] p-3 md:col-span-2"
+                    >
+                        <input
+                            id="has_custom_sizes"
+                            v-model="form.has_custom_sizes"
+                            type="checkbox"
+                            class="mt-1 h-4 w-4 accent-[#187744]"
+                        />
+
+                        <span>
+                            <span class="block text-sm font-semibold text-[#244334]">
+                                Medidas especiales
+                            </span>
+                            <span class="mt-1 block text-xs text-[#718477]">
+                                Muestra la leyenda "También fabricamos medidas especiales sobre pedido".
+                            </span>
+                        </span>
+                    </label>
                 </div>
             </AdminCard>
 
@@ -448,6 +486,10 @@ onUnmounted(() => {
                 :icon="Layers3"
             >
                 <div class="flex flex-col gap-4">
+                    <p class="form-help">
+                        Para pulgadas usa decimales: 1 1/2" = 1.5, 3/4" = 0.75. Para rangos de largo (ej. 8' a 30') llena "Largo" y "Largo máximo".
+                    </p>
+
                     <div
                         v-if="form.variants.length === 0"
                         class="rounded-xl border border-dashed border-[#C8D9CE] bg-[#F8FBF9] p-6 text-center"
@@ -521,7 +563,14 @@ onUnmounted(() => {
                         </div>
 
                         <div class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
-                            <div class="form-field sm:col-span-2">
+                            <p
+                                v-if="variantSummary(variant)"
+                                class="rounded-lg bg-[#F8FBF9] px-3 py-2 text-xs font-semibold text-[#244334] sm:col-span-2"
+                            >
+                                Así se verá: {{ variantSummary(variant) }}
+                            </p>
+
+                            <div class="form-field">
                                 <label
                                     :for="`variant-name-${index}`"
                                     class="form-label"
@@ -535,6 +584,24 @@ onUnmounted(() => {
                                     type="text"
                                     maxlength="255"
                                     placeholder="Ej. Poste de 8 metros"
+                                    class="form-input"
+                                />
+                            </div>
+
+                            <div class="form-field">
+                                <label
+                                    :for="`variant-group-${index}`"
+                                    class="form-label"
+                                >
+                                    Grupo (opcional)
+                                </label>
+
+                                <input
+                                    :id="`variant-group-${index}`"
+                                    v-model="variant.group"
+                                    type="text"
+                                    maxlength="100"
+                                    placeholder="Ej. Deck, Machimbre"
                                     class="form-input"
                                 />
                             </div>
@@ -581,6 +648,40 @@ onUnmounted(() => {
 
                             <div class="form-field">
                                 <label
+                                    :for="`variant-length-max-${index}`"
+                                    class="form-label"
+                                >
+                                    Largo máximo (opcional, para rangos)
+                                </label>
+
+                                <div class="flex gap-2">
+                                    <input
+                                        :id="`variant-length-max-${index}`"
+                                        v-model="variant.length_max"
+                                        type="number"
+                                        min="0"
+                                        step="0.001"
+                                        placeholder="0.000"
+                                        class="form-input min-w-0 flex-1"
+                                    />
+
+                                    <span
+                                        class="form-input flex w-24 shrink-0 items-center justify-center text-[#718477]"
+                                    >
+                                        {{ variant.length_unit }}
+                                    </span>
+                                </div>
+
+                                <p
+                                    v-if="form.errors[`variants.${index}.length_max`]"
+                                    class="form-error"
+                                >
+                                    {{ form.errors[`variants.${index}.length_max`] }}
+                                </p>
+                            </div>
+
+                            <div class="form-field">
+                                <label
                                     :for="`variant-diameter-${index}`"
                                     class="form-label"
                                 >
@@ -606,6 +707,7 @@ onUnmounted(() => {
                                         <option value="cm">cm</option>
                                         <option value="m">m</option>
                                         <option value="mm">mm</option>
+                                        <option value="ft">ft</option>
                                         <option value="in">in</option>
                                     </select>
                                 </div>
@@ -645,6 +747,7 @@ onUnmounted(() => {
                                         <option value="cm">cm</option>
                                         <option value="m">m</option>
                                         <option value="mm">mm</option>
+                                        <option value="ft">ft</option>
                                         <option value="in">in</option>
                                     </select>
                                 </div>
@@ -684,6 +787,7 @@ onUnmounted(() => {
                                         <option value="cm">cm</option>
                                         <option value="m">m</option>
                                         <option value="mm">mm</option>
+                                        <option value="ft">ft</option>
                                         <option value="in">in</option>
                                     </select>
                                 </div>
@@ -694,6 +798,13 @@ onUnmounted(() => {
                                 >
                                     {{ form.errors[`variants.${index}.thickness`] }}
                                 </p>
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <VariantSpecificationsEditor
+                                    v-model="variant.specifications"
+                                    :disabled="form.processing"
+                                />
                             </div>
 
                             <label

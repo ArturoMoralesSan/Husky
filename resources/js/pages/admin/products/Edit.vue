@@ -27,11 +27,22 @@ import GalleryDropzone, {
     type GalleryImageItem,
 } from '@/components/admin/GalleryDropzone.vue'
 import admin from '@/routes/admin'
+import VariantSpecificationsEditor, {
+    type SpecificationRow,
+} from '@/components/admin/VariantSpecificationsEditor.vue'
+import {
+    emptyToNull,
+    rowsToSpecifications,
+    specificationsToRows,
+    variantSummary,
+} from '@/lib/variantForm'
 
 interface Variant {
     id?: number
     name: string
+    group: string
     length: number | string | null
+    length_max: number | string | null
     length_unit: string
     diameter: number | string | null
     diameter_unit: string
@@ -39,7 +50,7 @@ interface Variant {
     width_unit: string
     thickness: number | string | null
     thickness_unit: string
-    specifications: Record<string, string>
+    specifications: SpecificationRow[]
     is_active: boolean
     sort_order: number
 }
@@ -66,9 +77,12 @@ interface Product {
     treatment: string | null
     retention: number | string | null
     retention_unit: string | null
+    has_custom_sizes?: boolean
     sort_order: number
     is_active: boolean
-    variants?: Variant[]
+    variants?: (Omit<Variant, 'specifications'> & {
+        specifications: Record<string, unknown> | null
+    })[]
     gallery_images?: ExistingImage[]
     gallery?: {
         images?: ExistingImage[]
@@ -140,12 +154,15 @@ const form = useForm({
             ? null
             : Number(props.product.retention),
     retention_unit: props.product.retention_unit ?? 'lbs/pie³',
+    has_custom_sizes: Boolean(props.product.has_custom_sizes),
     sort_order: props.product.sort_order ?? 0,
     is_active: Boolean(props.product.is_active),
     variants: (props.product.variants ?? []).map((variant, index) => ({
         ...variant,
         name: variant.name ?? '',
+        group: variant.group ?? '',
         length: variant.length ?? null,
+        length_max: variant.length_max ?? null,
         length_unit: variant.length_unit ?? 'm',
         diameter: variant.diameter ?? null,
         diameter_unit: variant.diameter_unit ?? 'cm',
@@ -153,7 +170,7 @@ const form = useForm({
         width_unit: variant.width_unit ?? 'cm',
         thickness: variant.thickness ?? null,
         thickness_unit: variant.thickness_unit ?? 'cm',
-        specifications: variant.specifications ?? {},
+        specifications: specificationsToRows(variant.specifications),
         is_active: Boolean(variant.is_active),
         sort_order: variant.sort_order ?? index,
     })) as Variant[],
@@ -217,7 +234,9 @@ const removedGalleryImageIds = computed(() => {
 function addVariant(): void {
     form.variants.push({
         name: '',
+        group: '',
         length: null,
+        length_max: null,
         length_unit: 'm',
         diameter: null,
         diameter_unit: 'cm',
@@ -225,7 +244,7 @@ function addVariant(): void {
         width_unit: 'cm',
         thickness: null,
         thickness_unit: 'cm',
-        specifications: {},
+        specifications: [],
         is_active: true,
         sort_order: form.variants.length,
     })
@@ -281,7 +300,10 @@ function submit(): void {
 
             variants: data.variants.map((variant, index) => ({
                 ...variant,
+                group: variant.group.trim() || null,
                 length: variant.length === '' ? null : variant.length,
+                length_max: emptyToNull(variant.length_max),
+                specifications: rowsToSpecifications(variant.specifications),
                 diameter: variant.diameter === '' ? null : variant.diameter,
                 width: variant.width === '' ? null : variant.width,
                 thickness:
@@ -606,6 +628,27 @@ function submit(): void {
                             {{ form.errors.retention_unit }}
                         </p>
                     </div>
+
+                    <label
+                        for="has_custom_sizes"
+                        class="flex cursor-pointer items-start gap-3 rounded-lg border border-[#DCE7DF] bg-[#F8FBF9] p-3 md:col-span-2"
+                    >
+                        <input
+                            id="has_custom_sizes"
+                            v-model="form.has_custom_sizes"
+                            type="checkbox"
+                            class="mt-1 h-4 w-4 accent-[#187744]"
+                        />
+
+                        <span>
+                            <span class="block text-sm font-semibold text-[#244334]">
+                                Medidas especiales
+                            </span>
+                            <span class="mt-1 block text-xs text-[#718477]">
+                                Muestra la leyenda "También fabricamos medidas especiales sobre pedido".
+                            </span>
+                        </span>
+                    </label>
                 </div>
             </AdminCard>
 
@@ -630,6 +673,10 @@ function submit(): void {
                             espesores.
                         </p>
                     </div>
+
+                    <p class="form-help">
+                        Para pulgadas usa decimales: 1 1/2" = 1.5, 3/4" = 0.75. Para rangos de largo (ej. 8' a 30') llena "Largo" y "Largo máximo".
+                    </p>
 
                     <article
                         v-for="(variant, index) in form.variants"
@@ -698,7 +745,14 @@ function submit(): void {
                         <div
                             class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2"
                         >
-                            <div class="form-field sm:col-span-2">
+                            <p
+                                v-if="variantSummary(variant)"
+                                class="rounded-lg bg-[#F8FBF9] px-3 py-2 text-xs font-semibold text-[#244334] sm:col-span-2"
+                            >
+                                Así se verá: {{ variantSummary(variant) }}
+                            </p>
+
+                            <div class="form-field">
                                 <label
                                     :for="`variant-name-${index}`"
                                     class="form-label"
@@ -716,6 +770,24 @@ function submit(): void {
                                 />
                             </div>
 
+                            <div class="form-field">
+                                <label
+                                    :for="`variant-group-${index}`"
+                                    class="form-label"
+                                >
+                                    Grupo (opcional)
+                                </label>
+
+                                <input
+                                    :id="`variant-group-${index}`"
+                                    v-model="variant.group"
+                                    type="text"
+                                    maxlength="100"
+                                    placeholder="Ej. Deck, Machimbre"
+                                    class="form-input"
+                                />
+                            </div>
+
                             <div
                                 v-for="dimension in [
                                     {
@@ -725,22 +797,28 @@ function submit(): void {
                                         options: ['m', 'cm', 'mm', 'ft', 'in'],
                                     },
                                     {
+                                        key: 'length_max',
+                                        label: 'Largo máximo (opcional, para rangos)',
+                                        unit: 'length_unit',
+                                        options: ['m', 'cm', 'mm', 'ft', 'in'],
+                                    },
+                                    {
                                         key: 'diameter',
                                         label: 'Diámetro',
                                         unit: 'diameter_unit',
-                                        options: ['cm', 'm', 'mm', 'in'],
+                                        options: ['cm', 'm', 'mm', 'ft', 'in'],
                                     },
                                     {
                                         key: 'width',
                                         label: 'Ancho',
                                         unit: 'width_unit',
-                                        options: ['cm', 'm', 'mm', 'in'],
+                                        options: ['cm', 'm', 'mm', 'ft', 'in'],
                                     },
                                     {
                                         key: 'thickness',
                                         label: 'Espesor',
                                         unit: 'thickness_unit',
-                                        options: ['cm', 'm', 'mm', 'in'],
+                                        options: ['cm', 'm', 'mm', 'ft', 'in'],
                                     },
                                 ]"
                                 :key="dimension.key"
@@ -793,6 +871,13 @@ function submit(): void {
                                         ]
                                     }}
                                 </p>
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <VariantSpecificationsEditor
+                                    v-model="variant.specifications"
+                                    :disabled="form.processing"
+                                />
                             </div>
 
                             <label
